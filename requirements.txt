@@ -1,0 +1,30 @@
+# 数字 1-6 识别（YOLOv5 / Ultralytics）运行依赖
+# 本机实测环境：Windows 11 + Python 3.12.10 + CUDA 12.1 + RTX 3050 Ti Laptop 4GB
+# torch / torchvision 使用 PyTorch 官方 cu121 轮子：
+#   pip install torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cu121
+# 若官方源较慢，可直接下载对应 cp312 wheel 后本地 pip install。
+torch==2.4.1
+torchvision==0.19.1
+ultralytics==8.3.202
+
+# 固定 numpy 1.x，避免 numpy 2.x 与当前 ultralytics / opencv 组合的兼容问题
+numpy==1.26.4
+opencv-python==4.10.0.84
+
+# ultralytics 运行所需的其他依赖（版本约束来自仓库 pyproject.toml，下列为本机实测安装）
+pillow>=10.0.0
+pyyaml>=6.0
+matplotlib>=3.3.0
+requests>=2.23.0
+scipy>=1.4.1
+psutil
+polars
+ultralytics-thop>=2.0.0
+tqdm
+pandas
+seaborn
+prettytable
+
+# 说明：运行 train.py / val.py / detect.py 时，Python 会优先导入本仓库内置的
+# ultralytics/ 源码（课程定制版，强制 data.yaml 含 test 键）；pip 安装的
+# ultralytics 主要用于补齐依赖。完整冻结版本见 requirements-lock.txt。

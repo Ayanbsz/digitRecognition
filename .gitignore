@@ -61,3 +61,7 @@ outputs/
 # Temporary files
 .DS_Store
 Thumbs.db
+
+# Local training outputs and build intermediates (large binaries; figures used by report are copied into report-pics/)
+/runs/
+report_preview.html

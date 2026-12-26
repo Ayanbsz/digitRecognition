@@ -12,17 +12,17 @@ def get_weight_size(path):
     return f'{stats.st_size / 1024 / 1024:.1f}'
 
 if __name__ == '__main__':
-    model_path = 'runs/train/yolov5s/weights/best.pt'
+    model_path = 'runs/train/YOLOv5/weights/best.pt'
     model = YOLO(model_path) # 选择训练好的权重路径
     result = model.val(data='../num1to6dataset/data.yaml',
-                        split='test', # split可以选择train、test、test 根据自己的数据集情况来选择.
+                        split='test', # 课程定制版仅解析 train/test 为绝对路径，故用 test（data.yaml 中指向 images/test）
                         imgsz=640,
                         batch=4,
                         # iou=0.7,
                         # rect=False,
                         # save_json=True, # if you need to cal coco metrice
-                        project='runs/test',
-                        name='yolov5s',
+                        project='runs/val',
+                        name='YOLOv5',
                         )
     
     if model.task == 'detect': # 仅目标检测任务适用
