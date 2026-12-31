@@ -224,14 +224,17 @@ ____（粘贴某张 test 图像对应的真实 .txt 内容，例如：
 - 已在本机配置提交身份（使用 GitHub 隐私邮箱，避免暴露真实邮箱）：
 
 ```bash
-git config --global user.name "Ayanbsz"
-git config --global user.email "________（GitHub 账号对应的 noreply 邮箱）"
+git config user.name "Ayanbsz"
+git config user.email "281902347+Ayanbsz@users.noreply.github.com"
 ```
 
-- 两个上游仓库已通过 GitHub 的 **Fork** 操作复制到个人账号；
-- 代码仓库已克隆到 `D:\ai-digit-practice\digitRecognition`。
+- 两个上游仓库均已通过 GitHub 的 **Fork** 操作复制到个人账号：`Ayanbsz/digitRecognition` 与 `Ayanbsz/num1to6dataset`，Fork 列表如图 4-1 所示。
 
-> 待补充：Fork 成功后的个人仓库页面截图 `report-pics/05-github-fork.png`；`git config` 与 `git clone` 执行截图 `report-pics/06-git-clone.png`。
+![个人账号下 Fork 的两个仓库](report-pics/05-github-fork.png)
+
+- 代码仓库工作目录为 `D:\ai-digit-practice\digitRecognition`，数据集工作目录为 `D:\ai-digit-practice\num1to6dataset`。
+
+> 待补充：`git config` 与 `git clone` 执行截图 `report-pics/06-git-clone.png`（可在本机终端重新执行 `git remote -v`、`git branch` 等只读命令并截图，无需重新克隆）。
 
 ### 4.2 数据标注提交与 Pull Request 流程
 
@@ -293,16 +296,21 @@ git branch -D 2023111062
 > - `report-pics/09-pull-request.png`（PR 创建页面）
 > - `report-pics/10-pr-review-merge.png`（审核、评论与合并记录）
 >
-> 若在 digitRecognition 仓库提交报告与训练结果，可使用：
->
-> ```bash
-> cd digitRecognition
-> git add report.md report-pics/ runs/train/YOLOv5/results.png \
->         runs/train/YOLOv5/results.csv runs/train/YOLOv5/args.yaml \
->         runs/train/YOLOv5/confusion_matrix.png
-> git commit -m "2023111062, 训练结果与实践报告"
-> git push origin main
-> ```
+**报告与代码仓（digitRecognition）实际提交记录**：报告、结果图与训练/评估脚本在学号分支 `2023111062` 上提交并推送到个人 Fork（未直接推送 `main`）。由于 `runs/` 训练产物目录约 160 MB（含权重、逐轮推理图与缓存），已在 `.gitignore` 中忽略 `/runs/` 与 PDF 构建中间文件，报告引用的图片统一复制到 `report-pics/` 后再提交。
+
+```bash
+cd D:\ai-digit-practice\digitRecognition
+git checkout -b 2023111062
+git add report.md report-pics/ *.py requirements.txt requirements-lock.txt .gitignore
+git commit -m "2023111062: 完成数字识别训练评估与close_mosaic改进实验报告"
+git push -u origin 2023111062
+```
+
+- 提交哈希：`7e52b2c`（分支 `2023111062`，已推送至 `origin`）；
+- 远程分支：<https://github.com/Ayanbsz/digitRecognition/tree/2023111062>；
+- 该仓向上游 `dusgroup/digitRecognition` 的 Pull Request 待报告与截图补齐后发起。
+
+> 数据集标注仓 `num1to6dataset` 的标注提交与 PR 仍按上文 4.2 流程执行；其 commit 哈希、PR 编号与审核合并截图（07～10）必须在真实操作后回填，不得预填或编造。
 
 ---
 
