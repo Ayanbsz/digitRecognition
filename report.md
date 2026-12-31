@@ -286,15 +286,16 @@ git branch -D 2023111062
 
 ### 4.4 实际提交记录
 
-> 待补充（必须为真实记录，不得填写虚构 hash 或 PR 编号）：
+> **数据集标注仓 `num1to6dataset` 待补充**（必须为真实记录，不得填写虚构 hash 或 PR 编号）：
 >
 > - 学号分支名：`2023111062`
 > - 标注提交 hash / 提交信息：____
 > - Pull Request 链接：____
-> - 审核/合并截图：`report-pics/07-git-branch-commit.png`（branch、add、commit、push 命令与输出）
-> - `report-pics/08-github-commits.png`（GitHub 提交记录页面）
+> - `report-pics/07-git-branch-commit.png`（branch、add、commit、push 命令与输出）
 > - `report-pics/09-pull-request.png`（PR 创建页面）
 > - `report-pics/10-pr-review-merge.png`（审核、评论与合并记录）
+>
+> 提交记录页 `08-github-commits.png` 可先使用下方报告代码仓的真实截图；数据集标注仓完成提交后，建议再补一张该仓的提交记录截图。
 >
 **报告与代码仓（digitRecognition）实际提交记录**：报告、结果图与训练/评估脚本在学号分支 `2023111062` 上提交并推送到个人 Fork（未直接推送 `main`）。由于 `runs/` 训练产物目录约 160 MB（含权重、逐轮推理图与缓存），已在 `.gitignore` 中忽略 `/runs/` 与 PDF 构建中间文件，报告引用的图片统一复制到 `report-pics/` 后再提交。
 
@@ -306,8 +307,16 @@ git commit -m "2023111062: 完成数字识别训练评估与close_mosaic改进�
 git push -u origin 2023111062
 ```
 
-- 提交哈希：`7e52b2c`（分支 `2023111062`，已推送至 `origin`）；
+- 提交记录（分支 `2023111062`，均已推送至 `origin`）：
+  - `7e52b2c` 完成数字识别训练评估与 close_mosaic 改进实验报告（49 个文件）；
+  - `e69bb96` 补充 Fork 截图与第 4 章 Git 提交记录。
 - 远程分支：<https://github.com/Ayanbsz/digitRecognition/tree/2023111062>；
+- GitHub 提交列表如图 4-2 所示，单次提交的文件变更如图 4-3 所示。
+
+![GitHub 提交记录列表](report-pics/08-github-commits.png)
+
+![单次提交的文件变更](report-pics/08b-commit-diff.png)
+
 - 该仓向上游 `dusgroup/digitRecognition` 的 Pull Request 待报告与截图补齐后发起。
 
 > 数据集标注仓 `num1to6dataset` 的标注提交与 PR 仍按上文 4.2 流程执行；其 commit 哈希、PR 编号与审核合并截图（07～10）必须在真实操作后回填，不得预填或编造。
