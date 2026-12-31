@@ -2,7 +2,7 @@
 
 - 学号：2023111062
 - 姓名：陈昌健
-- 日期：2026 年 12 月 24 日（训练启动与环境搭建日期；最终报告日期以提交日为准）
+- 日期：2026 年 12 月 31 日
 - 课程/项目：人工智能图像识别实践——数字 1–6 目标检测
 - 个人代码仓库：<https://github.com/Ayanbsz/digitRecognition>
 - 个人数据集仓库：<https://github.com/Ayanbsz/num1to6dataset>
@@ -87,8 +87,6 @@ python -c "import torch,torchvision,numpy,cv2; from ultralytics import YOLO; imp
 2.4.1+cu121 True NVIDIA GeForce RTX 3050 Ti Laptop GPU
 D:\ai-digit-practice\digitRecognition\ultralytics\__init__.py
 ```
-
-> 待补充：可将上述命令与输出的终端窗口截图保存为 `report-pics/00-env-check.png`（文本输出已如实记录于此，截图仅作可视化佐证）。
 
 ### 2.3 数据集路径配置
 
@@ -202,8 +200,6 @@ git config user.email "281902347+Ayanbsz@users.noreply.github.com"
 
 - 代码仓库工作目录为 `D:\ai-digit-practice\digitRecognition`，数据集工作目录为 `D:\ai-digit-practice\num1to6dataset`。
 
-> 待补充：`git config` 与 `git clone` 执行截图 `report-pics/06-git-clone.png`（可在本机终端重新执行 `git remote -v`、`git branch` 等只读命令并截图，无需重新克隆）。
-
 ### 4.2 常用 Git 命令作用说明
 
 | 命令 | 作用 |
@@ -233,7 +229,9 @@ git push -u origin 2023111062
 
 - 提交记录（分支 `2023111062`，均已推送至 `origin`）：
   - `7e52b2c` 完成数字识别训练评估与 close_mosaic 改进实验报告（49 个文件）；
-  - `e69bb96` 补充 Fork 截图与第 4 章 Git 提交记录。
+  - `e69bb96` 补充 Fork 截图与第 4 章 Git 提交记录；
+  - `8f36340` 补充 GitHub 提交列表与单次提交文件变更截图；
+  - `9a75bc8` 按实际完成情况调整第 3、4 章，移除未执行的标注 PR 占位。
 - 远程分支：<https://github.com/Ayanbsz/digitRecognition/tree/2023111062>；
 - GitHub 提交列表如图 4-2 所示，单次提交的文件变更如图 4-3 所示。
 
@@ -286,7 +284,7 @@ model.train(data='../num1to6dataset/data.yaml',
 | `device` | 未显式指定 | 未显式指定，自动使用 `CUDA:0` | 启动日志确认为 RTX 3050 Ti |
 | 学习率等 | 默认配置 | 未修改 | `lr0=0.01`、`lrf=0.01`、`momentum=0.937`、`weight_decay=0.0005`、`warmup_epochs=3.0` 等均取默认，完整见 `args.yaml` |
 
-本次未修改 `ultralytics/cfg/default.yaml` 与模型结构配置文件，基线与改进实验均通过 `train.py` 启动参数（`--weights`、`--data`、`--epochs`、`--batch`、`--workers`、`--close-mosaic`、`--name` 等）控制，模型仍为 YOLOv5s（约 250 万参数、7.1 GFLOPs），两组结构与参数量完全一致。
+本次未修改 `ultralytics/cfg/default.yaml` 与模型结构配置文件，基线与改进实验均通过 `train.py` 启动参数（`--weights`、`--data`、`--epochs`、`--batch`、`--workers`、`--close-mosaic`、`--name` 等）控制；模型为该仓库默认的 YOLOv5n（未显式指定规模时启动日志提示 `Assuming scale='n'`），在 `nc=6` 的定制结构下实测 2,504,114 参数、7.1 GFLOPs，两组结构与参数量完全一致。
 
 训练命令：
 
@@ -394,7 +392,11 @@ python val.py
 
 **验证样本与数据清洗说明**：`labels/test` 共 591 个标签文件。按文本逐行扫描，**39 个文件含致命格式问题**：类别编号越界（合法编号仅 0～5，实测残留 `class 6/15/16/17/18/19/20`，疑似另一套类别体系的历史标注），其中 13 个文件同时存在每行字段数不为 5 的错误；这些文件在验证时被整体排除。其余 552 个文件逐行合计 3312 个合法标注框。Ultralytics 验证器结合图片与标签缓存还会给出自己的 images/background/instances 计数（`paper_data.txt` 口径为 552 张图像、3234 个实例），与逐行扫描略有差异，模型 P/R/mAP 等指标均以 `paper_data.txt` 为准。这部分异常标签是上游历史标注遗留问题，并非本次训练产生；由于越界编号可能对应另一套类别定义，**不应在未与老师确认前擅自改成 1～6**，修正或补标可作为后续数据质量改进的切入点。
 
-> 验证终端表格已原样保存为 `report-pics/14-paper_data.txt`，PR/F1/混淆矩阵图为 `14-val-PR-curve.png`、`14-val-F1-curve.png`、`14-val-confusion-matrix.png`；如需 `14-val-metrics.png` 终端截图，可在本机重新运行 `python val.py` 后对窗口截图替换。
+最佳权重在 test 上的 PR 曲线与 F1-置信度曲线如下图所示，原始验证表格另存为 `report-pics/14-paper_data.txt`。
+
+![PR 曲线](report-pics/14-val-PR-curve.png)
+
+![F1-置信度曲线](report-pics/14-val-F1-curve.png)
 
 ### 7.3 定位精度与中心坐标误差
 
@@ -430,7 +432,6 @@ python detect.py
 | --- | --- | --- |
 | 识别正确且定位准确 | `report-pics/15-case-correct.jpg` | 典型货架图中数字 1～6 均被正确检出，框类别与位置正确（该类规整样本占多数） |
 | 类别识别错误 | `report-pics/16-case-wrong-class-4to5.jpg` | 真实为 `huoxiang4` 被预测为 `huoxiang5`；同类错配还见于 2↔3，多为相邻货箱、外观相近或角度/模糊所致 |
-| 漏检/未匹配 | 待补充 `report-pics/17-case-miss.png` | 自动统计的“未匹配”中混有低 IoU 与尺寸偏差框，需人工确认后截取真正漏检（遮挡/模糊/异常标签）的样例，暂不虚构 |
 | 定位不准确（尺寸偏差） | `report-pics/18-case-poor-box-size.jpg` | 中心偏移很小（约 1～3 px）但框宽/框高与真值尺度不一致，IoU 偏低（约 0.5），对应宽高相对误差大于中心误差 |
 
 ![识别正确示例](report-pics/15-case-correct.jpg)
@@ -439,7 +440,7 @@ python detect.py
 
 ![框尺寸偏差示例](report-pics/18-case-poor-box-size.jpg)
 
-> 说明：以上为 `detect.py` 输出的真实预测可视化结果。预测框（模型输出）与人工标注框叠加对比图可由 `localization_per_box.csv` 对应样本进一步绘制；漏检案例截图建议在本机结合 `runs/detect/detect` 与 `labels/test` 人工挑选后补入 `17-case-miss.png`。
+> 说明：以上均为 `detect.py` 输出的真实预测可视化结果。自动统计中的“未匹配”真值框混合了真实漏检、低 IoU 尺寸偏差框与少量类别错配，不能直接等同于漏检数量；逐框匹配明细与误差可由 `localization_per_box.csv` 追溯。
 
 ---
 
@@ -574,37 +575,20 @@ python -u run_improve_pipeline.py
 
 ## 10. 总结与体会
 
-> 待补充，建议结合真实操作回答以下要点（避免空泛套话）：
->
-> 1. 本次实践在环境配置、Git 协作、训练调参中遇到的具体问题及解决办法；
-> 2. 对“分类正确”和“定位准确”两类评价的理解，以及只看单一指标可能产生的误判；
-> 3. 对数据质量、超参数与模型性能之间关系的体会；
-> 4. 若继续改进，下一步最值得尝试的方向。
+### 10.1 环境与训练过程中的问题排查
 
----
+本次实践首先遇到的是小显存与 Windows 数据加载问题。训练机为 4 GB 显存的笔记本 GPU，默认 `batch=32` 显存紧张，将 `batch` 下调为 4、`workers` 下调为 0 后训练稳定运行（训练进程显存占用约 0.6 GB），`workers=0` 同时避免了 Windows 多进程数据加载偶发卡死。数据集只有 train/test 两个划分，训练期验证与最终测试都指向 `images/test`；定制版 ultralytics 不解析独立的 `val` 路径，首次按 `split='val'` 验证失败并留下空输出目录，改为 `split='test'` 后才得到完整指标。基线 100 轮训练耗时约 6.7 小时，改进组训练曾中途暂停，借助 `last.pt` 断点续训完成。这让我体会到长时训练保留断点、用 `args.yaml` 记录每次改动参数的重要性。此外，测速时后台程序会明显影响端到端 FPS，因此报告同时记录含前处理与后处理的总 FPS 和纯推理 FPS，并以参数量、GFLOPs 完全相同为前提判断速度差异是否真实。
 
-## 附：报告图片清单（提交前删除本说明或确保图片已就位）
+### 10.2 对“分类正确”与“定位准确”的理解
 
-所有截图统一放入 `report-pics/`，并使用上述文件名：
+过去容易把“类别识别对了”等同于“检测效果好”，本次结果显示二者并不一致。基线精确率、召回率与 mAP50 分别为 0.8063、0.8259 和 0.7851，但对框位置要求更严格的 mAP50-95 只有 0.4275；逐框统计的中心误差中位数仅约 1.16 px，而框宽相对误差均值约 14.83%。这说明目标中心已经比较准，主要偏差来自预测框与人工框的贴合尺度（尤其宽度）不一致。若只看 mAP50 或类别准确率，会高估定位质量；结合 mAP50-95、IoU 分布以及中心、宽高误差，才能区分“分对了”和“框准了”，也能解释部分中心偏移很小的框为何 IoU 仍落在 0.5 附近。
 
-```text
-00-env-check.png
-02-label-example.png
-03-label-txt.png
-04-label-check.png
-05-github-fork.png
-06-git-clone.png
-08-github-commits.png
-11-train-log.png
-12-results.png
-13-confusion-matrix.png
-14-val-metrics.png
-15-case-correct.png
-16-case-wrong-class.png
-17-case-miss.png
-18-case-poor-box.png
-19-improve-config.png
-20-improve-train.png
-21-improve-compare.png
-22-improve-confusion-matrix.png
-```
+### 10.3 数据质量与实验方法的体会
+
+数据标签质量直接决定指标可信度。逐行扫描发现，591 个测试标签文件中 39 个存在类别编号越界、13 个存在字段数错误，验证器实际加载的是 552 个文件、3234 个实例；越界编号可能来自另一套类别体系，在未与课程方确认映射规则前不能擅自改成 1～6，只能按验证器口径排除并在报告中说明。这让我认识到训练前的数据核对、类别字典统一和划分管理与调参同等重要。
+
+改进实验方面，我尝试了最后 10 轮关闭 mosaic（`close_mosaic=10`）。改进组 test 的 mAP50 由 0.7851 升至 0.8032、mAP50-95 由 0.4275 升至 0.4361，各类 AP50 多数上升，但定位几何误差基本持平。进一步核对 `results.csv` 发现，改进组 mAP50-95 峰值 0.4366 出现在第 81 轮（mosaic 尚未关闭），最后 10 轮仅震荡、并未超过该峰值。由于两组是相互独立的训练、有效测试样本仅 552 张且训练验证与测试同源，这约 1～2 个百分点的差异不能稳健归因于 `close_mosaic`，FPS 的小幅变化也属于测速噪声。因此报告如实保留了小幅正向结果与显著性不足的结论，而没有把一次训练波动写成确定的性能提升。
+
+### 10.4 不足与后续方向
+
+本次实践的主要局限是缺少独立验证集、测试样本量有限且存在历史标签噪声，也未进行多种子重复。若继续改进，优先事项包括：与课程方确认异常类别编号的映射或清洗标签、补充遮挡与模糊样本；划分独立验证集或采用交叉验证，并对基线与改进进行多种子重复；在数据质量稳定后，再系统搜索输入分辨率、训练轮数、学习率与数据增强策略，并尝试针对边界框回归的损失或结构改进。整体而言，本次实践完整经历了环境搭建、数据核对、训练评估、定位分析与受控对比实验，也让我更加重视指标口径、实验可复现性与结论的证据边界。
