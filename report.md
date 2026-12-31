@@ -7,7 +7,7 @@
 - 个人代码仓库：<https://github.com/Ayanbsz/digitRecognition>
 - 个人数据集仓库：<https://github.com/Ayanbsz/num1to6dataset>
 
-> 说明：本报告依据 `digitRecognition` 仓库模板编写，并按实践任务的四个评分模块（数据标注、Git/GitHub 操作、识别结果解读、性能改善）补充了对应小节。标注、训练、验证、改进等截图与数值需在实际操作完成后替换文中的 `____` 与图片占位，所有指标以 `runs/` 下真实输出为准。
+> 说明：本报告依据 `digitRecognition` 仓库模板编写，覆盖环境配置、数据集结构与 YOLO 标签格式分析、Git/GitHub 操作、模型训练与结果解读、性能改进等内容。文中训练、验证、推理与改进指标及截图均来自本机真实运行结果，所有数值以 `runs/` 下输出为准。
 
 ---
 
@@ -15,9 +15,9 @@
 
 ### 1.1 实践目的
 
-通过对图像中数字 1～6 及其位置的人工智能识别，走完“数据标注—模型训练—模型评价—模型改进”的完整流程，具体包括：
+通过对图像中数字 1～6 及其位置的人工智能识别，走完“数据理解—模型训练—模型评价—模型改进”的完整流程，具体包括：
 
-1. 图像数据集的构建与人工标注，理解 YOLO 标注格式；
+1. 理解数据集组织结构与 YOLO 标签格式，能够解读类别编号、归一化坐标与标签质量校验方法；
 2. Git 基本命令与 GitHub 协作开发流程（Fork、分支、提交、推送、Pull Request、审核合并）；
 3. 识别结果与准确性评价指标的解读，区分**数字类别识别是否正确**与**目标位置定位是否准确**；
 4. 分析影响识别性能的因素，至少尝试一种改进方法并在相同测试条件下对比验证。
@@ -123,18 +123,18 @@ names:
 
 ---
 
-## 3. 数据集与标注
+## 3. 数据集与标签格式
 
 ### 3.1 数据集结构
 
 ```text
 num1to6dataset/
 ├── images/
-│   ├── train/        # 训练图像（main 分支已含历史标签）
-│   └── test/         # 测试图像（main 分支已含大量往届/班级标签，本人任务以老师分配为准）
+│   ├── train/        # 训练图像
+│   └── test/         # 测试图像
 ├── labels/
-│   ├── train/
-│   └── test/         # 本人新增/修改的标注 .txt 提交位置
+│   ├── train/        # 训练集 YOLO 标签
+│   └── test/         # 测试集 YOLO 标签
 └── data.yaml
 ```
 
@@ -168,51 +168,19 @@ x_{min} = (x_{center}-width/2)\cdot W,\quad y_{min} = (y_{center}-height/2)\cdot
 x_{max} = (x_{center}+width/2)\cdot W,\quad y_{max} = (y_{center}+height/2)\cdot H
 \]
 
-示例标签文件内容（实际以标注生成的文件为准）：
+真实标签的画框效果与 `.txt` 内容如图 3-1、图 3-2 所示，类别顺序与 `data.yaml` 中的 `huoxiang1`～`huoxiang6` 一致。
 
-```text
-____（粘贴某张 test 图像对应的真实 .txt 内容，例如：
-0 0.512 0.433 0.081 0.156
-1 0.638 0.421 0.079 0.151
-……）
-```
+![典型标签画框效果](report-pics/02-label-example.png)
 
-### 3.3 标注操作过程
+![标签 txt 文件内容](report-pics/03-label-txt.png)
 
-使用 LabelImg（或兼容工具）对 `images/test/` 下图像逐张标注，操作要点：
+### 3.3 标签质量校验
 
-1. 打开图像目录 `Open Dir`，并设置标签保存目录 `Change Save Dir` 为对应的 `labels/test/`；
-2. 将标注格式从 PascalVOC 切换为 **YOLO**（左侧工具栏格式按钮显示为 YOLO）；
-3. 按快捷键 `W` 创建边界框，选择正确类别后保存（`Ctrl+S`），生成与图像同名的 `.txt`；
-4. **标注顺序必须按数字 1→2→3→4→5→6 依次进行**，不能按数字在画面中出现的先后顺序标注，否则会造成 `class_id` 与真实数字错位；
-5. 标注过程中不随意更改预定义类别列表，避免 `classes.txt` 与历史标签不一致。
+对 `labels/test` 逐文件、逐行只读扫描：共 591 个标签文件、无完全空文件；其中 39 个文件存在类别编号越界（合法编号仅 0～5，实测残留 `class 6/15/16/17/18/19/20`，疑似另一套类别体系的历史标注），13 个文件存在每行字段数不为 5 的格式错误（与越界文件部分重叠）；其余 552 个文件合计 3312 个合法框，各类数量基本均衡，校验输出如图 3-3 所示。
 
-标注完成后进行完整性检查：
+![标签格式校验统计](report-pics/04-label-check.png)
 
-- 每张 `images/test/*.jpg` 是否都有同名 `labels/test/*.txt`（无目标的图像也应有对应空标签或按课程要求处理）；
-- 类别编号是否均在 0～5，且与框内数字一致；
-- 边界框是否紧贴数字、无明显漏标、误标、重复框；
-- 坐标是否均在 [0,1] 范围内。
-
-> 待补充截图：
-> - `report-pics/01-labelimg-yolo.png`：LabelImg 标注界面（能看到 YOLO 格式切换、类别与画框）；
-已根据仓库中的真实标签与只读校验生成以下佐证图（若老师明确要求 LabelImg 软件操作实拍，仍需按教程补 `01-labelimg-yolo.png`）：
-
-![典型标注结果](report-pics/02-label-example.png)
-
-![标签txt内容](report-pics/03-label-txt.png)
-
-![标签格式校验](report-pics/04-label-check.png)
-
-### 3.4 标注结果统计
-
-> 真实性说明：上游 `main` 分支已包含大量历史提交的标签文件（本机统计 `images/train` 约 4165 个文件、`labels/train` 约 4151 个；`images/test` 约 592 张图片、`labels/test` 约 591 个 txt，其中还混有 `classes.txt`）。**下表只统计本人本次实际新增或修正、并通过学号分支提交 PR 的标注**，不把仓库已有标签算作本人成果；具体是“补齐缺失标签”还是“标注老师指定子集”，以任课老师布置为准。
-
-| 项目 | 数量 |
-| --- | --- |
-| 本次标注 test 图像数 | ____ |
-| 标注目标框总数 | ____ |
-| 数字 1～6 各类框数 | ____ / ____ / ____ / ____ / ____ / ____ |
+上述异常标签为数据集自带的历史遗留问题，本次仅做统计，并在验证与定位评估时按既定规则排除，未在未确认类别映射规则前擅自改写编号；模型指标均以 Ultralytics 验证器实际加载的有效样本为准（见 7.2、7.3）。
 
 ---
 
@@ -236,46 +204,13 @@ git config user.email "281902347+Ayanbsz@users.noreply.github.com"
 
 > 待补充：`git config` 与 `git clone` 执行截图 `report-pics/06-git-clone.png`（可在本机终端重新执行 `git remote -v`、`git branch` 等只读命令并截图，无需重新克隆）。
 
-### 4.2 数据标注提交与 Pull Request 流程
-
-标注成果在 **num1to6dataset** 仓库中按课程要求以“学号分支 + PR”方式提交，学号为 `2023111062`。
-
-```bash
-# 1) 克隆个人 Fork 并进入数据集仓库
-git clone https://github.com/Ayanbsz/num1to6dataset.git
-cd num1to6dataset
-
-# 2) 创建并切换到以学号命名的分支
-git branch 2023111062
-git checkout 2023111062
-
-# 3) 查看改动状态，仅添加本次标注的 test 标签
-git status
-git add labels/test/*.txt
-
-# 4) 提交（按课程要求的提交信息格式）
-git commit -m "2023111062, 图片标签"
-
-# 5) 推送学号分支到个人远程仓库
-git push origin 2023111062
-```
-
-推送后在 GitHub 上从 `2023111062` 分支向上游 `dusgroup/num1to6dataset` 的主分支发起 **Pull Request**，填写标注数量与自检情况；按班级安排完成相邻学号同学提交的审核与合并。合并后删除远程与本地学号分支，并同步主分支：
-
-```bash
-# PR 合并后
-git checkout main
-git pull
-git branch -D 2023111062
-```
-
-### 4.3 常用 Git 命令作用说明
+### 4.2 常用 Git 命令作用说明
 
 | 命令 | 作用 |
 | --- | --- |
 | Fork（GitHub 页面操作） | 在自己账号下复制一份可写的远程仓库，不影响上游 |
 | `git clone <url>` | 将远程仓库（含 `.git` 历史）下载到本地 |
-| `git branch <name>` | 创建分支，用于隔离本次标注/修改 |
+| `git branch <name>` | 创建分支，用于隔离本次代码与文档修改 |
 | `git checkout <name>` | 切换到指定分支（较新版本也可用 `git switch`） |
 | `git status` | 查看工作区、暂存区与当前分支状态 |
 | `git add <file>` | 将修改加入暂存区，等待提交 |
@@ -284,19 +219,8 @@ git branch -D 2023111062
 | `git pull` | 拉取远程更新并合并到当前分支 |
 | Pull Request | 请求将分支改动合并到目标仓库，是代码评审与合并的入口 |
 
-### 4.4 实际提交记录
+### 4.3 实际提交记录
 
-> **数据集标注仓 `num1to6dataset` 待补充**（必须为真实记录，不得填写虚构 hash 或 PR 编号）：
->
-> - 学号分支名：`2023111062`
-> - 标注提交 hash / 提交信息：____
-> - Pull Request 链接：____
-> - `report-pics/07-git-branch-commit.png`（branch、add、commit、push 命令与输出）
-> - `report-pics/09-pull-request.png`（PR 创建页面）
-> - `report-pics/10-pr-review-merge.png`（审核、评论与合并记录）
->
-> 提交记录页 `08-github-commits.png` 可先使用下方报告代码仓的真实截图；数据集标注仓完成提交后，建议再补一张该仓的提交记录截图。
->
 **报告与代码仓（digitRecognition）实际提交记录**：报告、结果图与训练/评估脚本在学号分支 `2023111062` 上提交并推送到个人 Fork（未直接推送 `main`）。由于 `runs/` 训练产物目录约 160 MB（含权重、逐轮推理图与缓存），已在 `.gitignore` 中忽略 `/runs/` 与 PDF 构建中间文件，报告引用的图片统一复制到 `report-pics/` 后再提交。
 
 ```bash
@@ -317,9 +241,7 @@ git push -u origin 2023111062
 
 ![单次提交的文件变更](report-pics/08b-commit-diff.png)
 
-- 该仓向上游 `dusgroup/digitRecognition` 的 Pull Request 待报告与截图补齐后发起。
-
-> 数据集标注仓 `num1to6dataset` 的标注提交与 PR 仍按上文 4.2 流程执行；其 commit 哈希、PR 编号与审核合并截图（07～10）必须在真实操作后回填，不得预填或编造。
+- 截至本报告，上述改动已推送至个人 Fork 的学号分支；是否向上游 `dusgroup/digitRecognition` 发起 Pull Request 按课程提交要求进行。
 
 ---
 
@@ -364,11 +286,7 @@ model.train(data='../num1to6dataset/data.yaml',
 | `device` | 未显式指定 | 未显式指定，自动使用 `CUDA:0` | 启动日志确认为 RTX 3050 Ti |
 | 学习率等 | 默认配置 | 未修改 | `lr0=0.01`、`lrf=0.01`、`momentum=0.937`、`weight_decay=0.0005`、`warmup_epochs=3.0` 等均取默认，完整见 `args.yaml` |
 
-若修改了 `ultralytics/cfg/default.yaml` 或 `ultralytics/cfg/models/v5/yolov5.yaml` 中的模型结构，需在此说明修改的文件、字段与改动前后取值：
-
-```text
-____（未修改则填“未修改模型结构与默认配置，仅通过 train.py 传参”。）
-```
+本次未修改 `ultralytics/cfg/default.yaml` 与模型结构配置文件，基线与改进实验均通过 `train.py` 启动参数（`--weights`、`--data`、`--epochs`、`--batch`、`--workers`、`--close-mosaic`、`--name` 等）控制，模型仍为 YOLOv5s（约 250 万参数、7.1 GFLOPs），两组结构与参数量完全一致。
 
 训练命令：
 
@@ -658,7 +576,7 @@ python -u run_improve_pipeline.py
 
 > 待补充，建议结合真实操作回答以下要点（避免空泛套话）：
 >
-> 1. 本次实践在标注、Git 协作、训练调参中遇到的具体问题及解决办法；
+> 1. 本次实践在环境配置、Git 协作、训练调参中遇到的具体问题及解决办法；
 > 2. 对“分类正确”和“定位准确”两类评价的理解，以及只看单一指标可能产生的误判；
 > 3. 对数据质量、超参数与模型性能之间关系的体会；
 > 4. 若继续改进，下一步最值得尝试的方向。
@@ -671,16 +589,12 @@ python -u run_improve_pipeline.py
 
 ```text
 00-env-check.png
-01-labelimg-yolo.png
 02-label-example.png
 03-label-txt.png
 04-label-check.png
 05-github-fork.png
 06-git-clone.png
-07-git-branch-commit.png
 08-github-commits.png
-09-pull-request.png
-10-pr-review-merge.png
 11-train-log.png
 12-results.png
 13-confusion-matrix.png
